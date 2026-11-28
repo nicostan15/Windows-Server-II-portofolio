@@ -182,6 +182,11 @@ Vagrant.configure("2") do |config|
   config.winrm.retry_limit = 60
   config.winrm.retry_delay = 10
 
+  # Deel 2: SQL Server en de clusterservice hebben meer dan de
+  # standaard 60 seconden nodig om netjes af te sluiten bij vagrant halt.
+  config.windows.halt_timeout = 300
+  config.vm.graceful_halt_timeout = 300
+
   # Maximale wachttijd voor het opstarten van een VM.
   config.vm.boot_timeout = 1200
 
@@ -201,7 +206,7 @@ Vagrant.configure("2") do |config|
 
     server1.vm.provider "virtualbox" do |vb|
       vb.name = "server1"
-      vb.memory = "2048"
+      vb.memory = "1536"
       vb.cpus = "2"
     end
 
@@ -362,6 +367,12 @@ Vagrant.configure("2") do |config|
         "-DomainName", domain_name
       ]
 
+    # Deel 2: Failover Clustering installeren (clusternode).
+    server2.vm.provision "server2-failover-clustering",
+      type: "shell",
+      path: "scripts/install-failover-clustering.ps1",
+      privileged: true
+
     # Firewallbeleid toepassen volgens run: "always".
     server2.vm.provision "server2-firewall",
       type: "shell",
@@ -463,6 +474,12 @@ Vagrant.configure("2") do |config|
         "-DomainAdminUser", domain_admin_user,
         "-DomainAdminPassword", domain_admin_password
       ],
+      privileged: true
+
+    # Deel 2: Failover Clustering installeren (clusternode).
+    server3.vm.provision "server3-failover-clustering",
+      type: "shell",
+      path: "scripts/install-failover-clustering.ps1",
       privileged: true
 
     # Firewallbeleid automatisch toepassen met run: "always".    

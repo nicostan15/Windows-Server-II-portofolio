@@ -278,7 +278,7 @@ try {
                 -Name 'WS2-Managed-Server1-TCP' `
                 -Protocol TCP `
                 -LocalPort @(
-                    '53', '80', '88', '389',
+                    '53', '80', '88', '389', '443',
                     '445', '464', '3268', '9389'
                 ) `
                 -InterfaceAlias $LabInterface `
@@ -329,6 +329,79 @@ try {
                 -InterfaceAlias $LabInterface `
                 -RemoteAddress 'Any' `
                 -Service 'DHCPServer'
+        }
+    }
+
+    # ------------------------------------------------------------------
+    # Deel 2: Failover Cluster en SQL Server Always On (server2 + server3)
+    # ------------------------------------------------------------------
+    if ($Machine -in @('server2', 'server3')) {
+        # SQL Server (default instance) en AG-listener.
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-SQL-TCP' `
+            -Protocol TCP `
+            -LocalPort '1433' `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        # Database mirroring endpoint voor AG-replicatie.
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-SQL-AG-Endpoint' `
+            -Protocol TCP `
+            -LocalPort '5022' `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        # Cluster heartbeat en clustercommunicatie.
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-Cluster-TCP' `
+            -Protocol TCP `
+            -LocalPort @('445', '3343') `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-Cluster-UDP' `
+            -Protocol UDP `
+            -LocalPort '3343' `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        # RPC voor clusterbeheer en Test-Cluster.
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-Cluster-RPCEPMap' `
+            -Protocol TCP `
+            -LocalPort 'RPCEPMap' `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        Set-LabAllowRule `
+            -Name 'WS2-Managed-Cluster-RPC' `
+            -Protocol TCP `
+            -LocalPort 'RPC' `
+            -InterfaceAlias $LabInterface `
+            -RemoteAddress $LabSubnet
+
+        # Ingebouwde Failover Clustering-regels behouden.
+        # Bewust ZONDER interface- of subnetfilter: intern clusterverkeer
+        # komt binnen via de virtuele NetFT-adapter (169.254.x.x) en niet
+        # via de host-only interface. Zonder deze regels kan een node na
+        # een herstart niet meer aansluiten bij het cluster.
+        $ClusterRules = @(
+            Get-NetFirewallRule -PolicyStore PersistentStore -ErrorAction SilentlyContinue |
+                Where-Object {
+                    $_.Direction -eq 'Inbound' -and
+                    $_.Name -like 'FailoverClust*'
+                }
+        )
+
+        foreach ($Rule in $ClusterRules) {
+            Enable-NetFirewallRule `
+                -PolicyStore PersistentStore `
+                -Name $Rule.Name
+
+            [void]$DesiredNames.Add($Rule.Name)
+            Write-Output "Clusterregel behouden: $($Rule.Name)"
         }
     }
 
