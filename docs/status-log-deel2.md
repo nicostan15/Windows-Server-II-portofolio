@@ -393,3 +393,19 @@ Start-Process C:\install\vs_SSMS.exe -ArgumentList --quiet, --wait, --norestart 
 - Status: volledige failover in beide richtingen getest met app en SSMS.
 
 ***
+
+## 2026-11-29 — Checklist demo deel 2 overlopen
+
+- Checklist van Orion vergeleken met wat getest is. Enige ontbrekende onderdeel: Failover Cluster Manager op de client.
+- `Rsat.FailoverCluster.Management.Tools~~~~0.0.1.0` toegevoegd aan `scripts/client/install-rsat.ps1` en opnieuw uitgevoerd:
+
+```powershell
+vagrant provision client --provision-with client-rsat
+```
+
+- Duurde ±45 minuten (Features on Demand via Windows Update, client met 2 GB RAM). Voortgang opgevolgd via `Get-WindowsCapability` (`NotPresent` → `Staged` → `Installed`) en `C:\Windows\Logs\CBS\CBS.log`. Geen herstart nodig.
+- Gecontroleerd op de client:
+  - DNS Manager: `ws26-cluster` → `192.168.26.40`, `sql-listener` → `192.168.26.41` (buiten DHCP-scope `.100–.200`)
+  - Certification Authority (server3) → Issued Certificates: request ID 7, template Web Server, geldig tot 27/11/2028 (certificaat van `intranet.WS26-JD.hogent`)
+
+***

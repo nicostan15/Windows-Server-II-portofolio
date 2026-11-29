@@ -11,6 +11,7 @@
     - DHCP Server Tools
     - Group Policy Management Tools
     - CertificateServices
+    - Failover Clustering Tools (deel 2)
 
     Reeds geinstalleerde onderdelen worden overgeslagen.
     Domeinjoin en remote beheer worden niet door dit script geconfigureerd.
@@ -30,6 +31,8 @@ $Capabilities = @(
     "Rsat.DHCP.Tools~~~~0.0.1.0"
     "Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0"
     "Rsat.CertificateServices.Tools~~~~0.0.1.0"
+    # Deel 2: Failover Cluster Manager voor de demo
+    "Rsat.FailoverCluster.Management.Tools~~~~0.0.1.0"
 )
 
 $RestartNeeded = $false
