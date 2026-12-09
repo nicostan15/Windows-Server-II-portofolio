@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3c4650"/>
+    </marker>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#ffffff"/>
+
+  <!-- Titel -->
+  <text x="80" y="82" font-size="34" font-weight="600" fill="#1f2328">IIS met SQL failover — opstelling deel 2</text>
+  <text x="80" y="116" font-size="18" fill="#5a636d">Domein WS26-JD.hogent · host-only netwerk 192.168.26.0/24</text>
+  <line x1="80" y1="136" x2="1840" y2="136" stroke="#d0d5db" stroke-width="1"/>
+
+  <!-- client -->
+  <rect x="80" y="170" width="320" height="130" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.5"/>
+  <rect x="80" y="170" width="320" height="38" fill="#eef1f4" stroke="#5b6b7a" stroke-width="1.5"/>
+  <text x="96" y="196" font-size="19" font-weight="600" fill="#1f2328">client</text>
+  <text x="384" y="196" font-size="15" fill="#5a636d" text-anchor="end">Windows 11 · DHCP .100</text>
+  <text x="96" y="238" font-size="16" fill="#1f2328">SSMS 22</text>
+  <text x="96" y="262" font-size="16" fill="#1f2328">Edge</text>
+  <text x="96" y="286" font-size="16" fill="#1f2328">RSAT (Failover Cluster Manager, DNS, CA)</text>
+
+  <!-- server1 -->
+  <rect x="80" y="430" width="320" height="200" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.5"/>
+  <rect x="80" y="430" width="320" height="38" fill="#eef1f4" stroke="#5b6b7a" stroke-width="1.5"/>
+  <text x="96" y="456" font-size="19" font-weight="600" fill="#1f2328">server1</text>
+  <text x="384" y="456" font-size="15" fill="#5a636d" text-anchor="end">192.168.26.10</text>
+  <text x="96" y="498" font-size="16" fill="#1f2328">AD DS · DNS</text>
+  <text x="96" y="524" font-size="16" fill="#1f2328">IIS · Blazor-app</text>
+  <text x="96" y="546" font-size="14" fill="#5a636d">https://intranet.WS26-JD.hogent</text>
+  <text x="96" y="580" font-size="16" fill="#1f2328">File share witness</text>
+  <text x="96" y="602" font-size="14" fill="#5a636d">\\server1\ClusterWitness</text>
+
+  <!-- client -> server1 : HTTPS -->
+  <line x1="240" y1="300" x2="240" y2="428" stroke="#3c4650" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="252" y="370" font-size="14" fill="#3c4650">HTTPS 443</text>
+
+  <!-- WSFC container -->
+  <rect x="560" y="150" width="740" height="680" fill="#fafbfc" stroke="#5b6b7a" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="580" y="180" font-size="17" font-weight="600" fill="#1f2328">WSFC ws26-cluster</text>
+  <text x="580" y="202" font-size="14" fill="#5a636d">192.168.26.40</text>
+  <text x="580" y="815" font-size="14" fill="#5a636d">Quorum: server2 + server3 + file share witness op server1 (3 stemmen)</text>
+
+  <!-- Listener -->
+  <rect x="760" y="215" width="320" height="76" fill="#ffffff" stroke="#2f5d8a" stroke-width="1.8"/>
+  <text x="920" y="246" font-size="18" font-weight="600" fill="#1f2328" text-anchor="middle">AG-listener sql-listener</text>
+  <text x="920" y="272" font-size="15" fill="#5a636d" text-anchor="middle">192.168.26.41 : 1433</text>
+
+  <!-- client -> listener : SSMS -->
+  <line x1="400" y1="222" x2="758" y2="246" stroke="#3c4650" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="430" y="212" font-size="14" fill="#3c4650">SSMS · TCP 1433</text>
+
+  <!-- server1 -> listener : app -->
+  <polyline points="400,470 480,470 480,270 758,270" fill="none" stroke="#3c4650" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="410" y="494" font-size="14" fill="#3c4650">Blazor-app</text>
+  <text x="410" y="512" font-size="13" fill="#5a636d">als SERVER1$</text>
+
+  <!-- witness -->
+  <line x1="400" y1="590" x2="558" y2="590" stroke="#3c4650" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="412" y="580" font-size="13" fill="#5a636d">witness (3e stem)</text>
+
+  <!-- AG container -->
+  <rect x="585" y="335" width="690" height="450" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <text x="603" y="776" font-size="15" fill="#1f2328"><tspan font-weight="600">Availability Group ws26-ag</tspan><tspan fill="#5a636d" font-size="13"> · synchronous commit · automatic failover · automatic seeding</tspan></text>
+
+  <!-- listener -> nodes -->
+  <line x1="880" y1="291" x2="752" y2="403" stroke="#2f5d8a" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="822" y="322" font-size="13" fill="#2f5d8a" text-anchor="end">actief</text>
+  <line x1="960" y1="291" x2="1108" y2="403" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="1022" y="322" font-size="13" fill="#5a636d">na failover</text>
+
+  <!-- server2 -->
+  <rect x="615" y="405" width="260" height="350" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.5"/>
+  <rect x="615" y="405" width="260" height="38" fill="#eef1f4" stroke="#5b6b7a" stroke-width="1.5"/>
+  <text x="630" y="431" font-size="19" font-weight="600" fill="#1f2328">server2</text>
+  <text x="860" y="431" font-size="15" fill="#5a636d" text-anchor="end">.20</text>
+  <rect x="630" y="455" width="98" height="26" fill="#2f5d8a"/>
+  <text x="679" y="473" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">PRIMARY</text>
+  <text x="630" y="510" font-size="15" fill="#1f2328">SQL Server 2025</text>
+  <path d="M690,560 v52 a55,12 0 0 0 110,0 v-52" fill="#f4f6f8" stroke="#5b6b7a" stroke-width="1.4"/>
+  <ellipse cx="745" cy="560" rx="55" ry="12" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.4"/>
+  <text x="745" y="652" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle">hogent_db</text>
+  <text x="630" y="728" font-size="13" fill="#5a636d">Hadr_endpoint · TCP 5022</text>
+
+  <!-- server3 -->
+  <rect x="985" y="405" width="260" height="350" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.5"/>
+  <rect x="985" y="405" width="260" height="38" fill="#eef1f4" stroke="#5b6b7a" stroke-width="1.5"/>
+  <text x="1000" y="431" font-size="19" font-weight="600" fill="#1f2328">server3</text>
+  <text x="1230" y="431" font-size="15" fill="#5a636d" text-anchor="end">.30</text>
+  <rect x="1000" y="455" width="118" height="26" fill="#8a96a3"/>
+  <text x="1059" y="473" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">SECONDARY</text>
+  <text x="1000" y="510" font-size="15" fill="#1f2328">SQL Server 2025</text>
+  <path d="M1060,560 v52 a55,12 0 0 0 110,0 v-52" fill="#f4f6f8" stroke="#5b6b7a" stroke-width="1.4"/>
+  <ellipse cx="1115" cy="560" rx="55" ry="12" fill="#ffffff" stroke="#5b6b7a" stroke-width="1.4"/>
+  <text x="1115" y="652" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle">hogent_db</text>
+  <text x="1000" y="728" font-size="13" fill="#5a636d">Hadr_endpoint · TCP 5022</text>
+
+  <!-- replicatie -->
+  <line x1="877" y1="590" x2="983" y2="590" stroke="#3c4650" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="930" y="578" font-size="13" fill="#3c4650" text-anchor="middle">synchroon</text>
+  <text x="930" y="610" font-size="13" fill="#5a636d" text-anchor="middle">TCP 5022</text>
+
+  <!-- Rechterkolom: AG vs FCI -->
+  <text x="1360" y="180" font-size="20" font-weight="600" fill="#1f2328">Waarom een AG en geen FCI?</text>
+  <g font-size="16" fill="#1f2328">
+    <rect x="1360" y="198" width="480" height="40" fill="#eef1f4" stroke="#c4cbd3"/>
+    <text x="1580" y="224" font-weight="600">AG</text>
+    <text x="1718" y="224" font-weight="600">FCI</text>
+    <line x1="1360" y1="290" x2="1840" y2="290" stroke="#d8dde2"/>
+    <line x1="1360" y1="342" x2="1840" y2="342" stroke="#d8dde2"/>
+    <line x1="1360" y1="394" x2="1840" y2="394" stroke="#d8dde2"/>
+    <line x1="1360" y1="446" x2="1840" y2="446" stroke="#c4cbd3"/>
+    <text x="1372" y="270">Gedeelde opslag</text>
+    <text x="1580" y="270">niet nodig</text>
+    <text x="1718" y="270" fill="#5a636d">nodig (iSCSI)</text>
+    <text x="1372" y="322">Databank</text>
+    <text x="1580" y="322">kopie per node</text>
+    <text x="1718" y="322" fill="#5a636d">één gedeelde</text>
+    <text x="1372" y="374">Inloggen per node</text>
+    <text x="1580" y="374">ja</text>
+    <text x="1718" y="374" fill="#5a636d">nee</text>
+    <text x="1372" y="426">Op VirtualBox</text>
+    <text x="1580" y="426">eenvoudig</text>
+    <text x="1718" y="426" fill="#5a636d">complex</text>
+  </g>
+
+  <!-- Rechterkolom: installatie -->
+  <text x="1360" y="510" font-size="20" font-weight="600" fill="#1f2328">SQL Server 2025 — installatie</text>
+  <g font-size="16" fill="#1f2328">
+    <text x="1360" y="550"><tspan fill="#8a96a3">1</tspan><tspan x="1388">Stille installatie met ConfigurationFile.ini</tspan></text>
+    <text x="1360" y="586"><tspan fill="#8a96a3">2</tspan><tspan x="1388">Mixed Mode → sa-account</tspan></text>
+    <text x="1360" y="622"><tspan fill="#8a96a3">3</tspan><tspan x="1388">Domain Admins = sysadmin</tspan></text>
+    <text x="1360" y="658"><tspan fill="#8a96a3">4</tspan><tspan x="1388">max server memory 768 MB</tspan></text>
+    <text x="1360" y="694"><tspan fill="#8a96a3">5</tspan><tspan x="1388">Always On aangezet op beide nodes</tspan></text>
+    <text x="1360" y="730"><tspan fill="#8a96a3">6</tspan><tspan x="1388">Endpoints op TCP 5022</tspan></text>
+    <text x="1360" y="766"><tspan fill="#8a96a3">7</tspan><tspan x="1388">AG + listener aangemaakt met T-SQL</tspan></text>
+  </g>
+
+  <!-- Legende -->
+  <line x1="80" y1="900" x2="1840" y2="900" stroke="#d0d5db" stroke-width="1"/>
+  <line x1="80" y1="935" x2="130" y2="935" stroke="#3c4650" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="142" y="940" font-size="14" fill="#5a636d">verbinding</text>
+  <line x1="260" y1="935" x2="310" y2="935" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="322" y="940" font-size="14" fill="#5a636d">na failover / quorum</text>
+  <rect x="500" y="925" width="60" height="20" fill="#fafbfc" stroke="#5b6b7a" stroke-dasharray="8 5"/>
+  <text x="572" y="940" font-size="14" fill="#5a636d">cluster / availability group</text>
+</svg>

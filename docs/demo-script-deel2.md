@@ -1,7 +1,7 @@
 # Demo-script — Deel 2 (IIS met SQL failover)
 
 Per blok: **TOON** = wat je op het scherm doet, **ZEG** = wat je vertelt.
-Richttijd ±6 minuten. ⏸ = Panopto pauzeren, ▶ = verder opnemen.
+Eindvideo max. 6 minuten (na montage). ✂ = wachttijd die je bij de montage wegknipt of versnelt.
 Voorbereiding: zie `draaiboek-demo-deel2.md`.
 
 ---
@@ -34,7 +34,7 @@ Voorbereiding: zie `draaiboek-demo-deel2.md`.
 **ZEG:**
 > De availability group ws26-ag draait als clusterrol. De actieve node is nu server2.
 
-**TOON:** rechtsklik clusternaam → *More Actions* → *Configure Cluster Quorum Settings* → doorklikken tot de huidige configuratie → **Cancel**.
+**TOON:** klik links op `ws26-cluster` → in de *Summary* de regel **Witness: File Share Witness (\\server1\ClusterWitness)** → naar beneden scrollen naar **Cluster Core Resources** → *File Share Witness* staat *Online*. (Niet de quorumwizard openen.)
 
 **ZEG:**
 > Met twee nodes heb je een probleem: valt er één uit, dan heb je maar de helft van de stemmen en geen meerderheid. Daarom heb ik een file share witness op server1 als derde stem. Valt een node uit, dan blijven er twee van de drie stemmen over en blijft het cluster draaien.
@@ -96,12 +96,17 @@ Voorbereiding: zie `draaiboek-demo-deel2.md`.
 **ZEG:**
 > Beginsituatie: server2 is de actieve node en beide replica's zijn gesynchroniseerd. Nu zet ik server2 uit.
 
-**TOON:** terminal → `vagrant halt server2` ⏸
+**TOON:** terminal → `vagrant halt server2` ✂
 
-▶ **TOON:** FCM → *Nodes* refresh (server2 Down) → *Roles* (`ws26-ag` op server3).
+**TOON:** FCM → *Nodes* refresh (server2 Down) → *Roles* (`ws26-ag` op server3).
 
 **ZEG:**
 > Server2 staat uit. Het cluster heeft de availability group automatisch naar server3 verplaatst. Dankzij de witness is er nog een meerderheid.
+
+**TOON:** SSMS → verbinding `server3` (Windows Authentication) → *Databases* refresh → `hogent_db (Synchronized)` → *Always On High Availability* → `ws26-ag (Primary)`.
+
+**ZEG:**
+> Ik log rechtstreeks in op de andere node, server3, met mijn domeingebruiker. De databank van de webapp is daar zichtbaar en server3 is nu de primaire replica.
 
 **TOON:** SSMS → `sql-listener` opnieuw verbinden indien nodig → query uitvoeren.
 
@@ -117,19 +122,29 @@ Voorbereiding: zie `draaiboek-demo-deel2.md`.
 
 ## 7. Failover 2 — server3 uit (4:20 – 5:20)
 
-**TOON:** terminal → `vagrant up server2` ⏸ (wachten tot SYNCHRONIZED)
+**TOON:** terminal → `vagrant up server2` ✂ (wachten tot SYNCHRONIZED)
 
-▶ **TOON:** FCM *Nodes* (beide Up) en *Roles* (`ws26-ag` op server3) + SSMS query (server3 primair, beide SYNCHRONIZED).
+**TOON:** FCM *Nodes* (beide Up) en *Roles* (`ws26-ag` op server3) + SSMS query (server3 primair, beide SYNCHRONIZED).
 
 **ZEG:**
 > Server2 is terug en beide nodes staan weer op Up. Server2 is nu secundair. Een AG schakelt niet automatisch terug, de actieve node blijft server3. Server2 heeft de wijzigingen ingehaald en is weer gesynchroniseerd. Nu zet ik server3 uit.
 
-**TOON:** terminal → `vagrant halt server3` ⏸
+**TOON:** terminal → `vagrant halt server3` ✂
 
-▶ **TOON:** FCM *Roles* (`ws26-ag` op server2) → SSMS query → Edge inloggen.
+**TOON:** FCM *Roles* (`ws26-ag` op server2).
 
 **ZEG:**
-> De availability group staat weer op server2, de node die eerst actief was. Via de listener kom ik op server2 uit, de gebruikers zijn er nog en de webapp werkt nog.
+> De availability group staat weer op server2, de node die eerst actief was.
+
+**TOON:** SSMS → verbinding `server2` (Windows Authentication) → *Databases* refresh → `hogent_db (Synchronized)` → `ws26-ag (Primary)`.
+
+**ZEG:**
+> Ook nu log ik rechtstreeks in op de overgebleven node, server2. De databank is er en server2 is weer primair.
+
+**TOON:** SSMS → `sql-listener` query → Edge inloggen.
+
+**ZEG:**
+> Via de listener kom ik op server2 uit, de gebruikers zijn er nog en de webapp werkt nog.
 
 ---
 
@@ -149,5 +164,7 @@ Voorbereiding: zie `draaiboek-demo-deel2.md`.
 ## Na de opname
 
 - Server3 terug aanzetten: `vagrant up server3`.
-- Video terugkijken: duur onder 6:00, geluid ok.
-- Delen in Panopto met beide lectoren.
+- Video monteren: wachttijden (✂) wegknippen of versnellen, eindduur onder 6:00.
+- Video terugkijken: geluid en webcam ok.
+- Uploaden naar Panopto en delen met `jeroen.courtens@hogent.be` en `pieterjan.maenhaut@hogent.be`.
+- Panopto-link indienen via de **opdrachten-module op Orion**, vóór **zondag 13/12/2026, 15:00**.
