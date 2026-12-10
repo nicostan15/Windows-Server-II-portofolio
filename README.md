@@ -1,4 +1,4 @@
-# Windows Server II Portfolio - WS26-[JOUW_INITIALEN]
+# Windows Server II Portfolio - WS26-JD
 
 Portfolio voor het OLOD Windows Server II (HOGENT, 2026-2027).
 
@@ -29,7 +29,7 @@ Portfolio voor het OLOD Windows Server II (HOGENT, 2026-2027).
 
 Netwerk: Host-Only 192.168.26.0/24 (server1=.10, server2=.20, server3=.30, client via DHCP van server3).
 
-Domeinnaam: `WS26-[initialen].hogent`
+Domeinnaam: `WS26-JD.hogent`
 
 ## Belangrijke deadlines
 
