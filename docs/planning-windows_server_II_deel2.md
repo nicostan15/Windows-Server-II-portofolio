@@ -76,13 +76,16 @@ Details, problemen en oplossingen per dag staan in [status-log-deel2.md](status-
 
 - [x] Draaiboek ([draaiboek-demo-deel2.md](draaiboek-demo-deel2.md)) en demo-script ([demo-script-deel2.md](demo-script-deel2.md))
 - [x] Keuze AG i.p.v. FCI bevestigd door de lector
-- [ ] Generale repetitie volgens het draaiboek
-- [x] Video opnemen (webcam + micro)
-- [ ] Video monteren: wachttijden knippen/versnellen, eindduur < 6:00
-- [ ] Video terugkijken: geluid en beeld ok
-- [ ] Uploaden naar Panopto en delen met jeroen.courtens@hogent.be en pieterjan.maenhaut@hogent.be
-- [ ] Panopto-link indienen via de opdrachten-module op Orion
-- [ ] **Indienen vóór zondag 13/12/2026, 15:00**
+- [x] Volledige test van de omgeving vóór de opname (03/12: cluster, AG, listener, app, client, beide failovers)
+- [x] Video opnemen (09/12, webcam + micro)
+- [x] Video monteren in DaVinci Resolve: wachttijden geknipt, webcam als overlay, eindduur 5:21
+- [x] Export: MP4, H.264, 1920×1080 (11/12)
+- [x] Video terugkijken: geluid en beeld ok
+- [x] Uploaden naar Panopto in de map `091126_WindowsServerII_StanescuNicholas`; beide lectoren hebben via de map toegang (Maker)
+- [x] Panopto-link ingediend via de opdrachten-module op Orion (indiening 65328, 11/12/2026 22:44)
+- [x] **Ingediend vóór zondag 13/12/2026, 15:00**
+
+Opmerking: de opdracht op Orion heet "Deel 2 - SharePoint + OneDrive"; dat is de enige opdracht voor deel 2 in de cursus.
 
 ---
 
@@ -96,4 +99,5 @@ Details, problemen en oplossingen per dag staan in [status-log-deel2.md](status-
 | Webapp | Blazor-app via HTTPS op server1, certificaat van eigen CA | ✅ |
 | Failover | Eén node uit → app en SSMS blijven werken, in beide richtingen | ✅ |
 | Client | SSMS, Failover Cluster Manager, DNS Manager, CA-console | ✅ |
-| Video | Max. 6 min, webcam + micro, gedeeld via Panopto | ⬜ |
+| Video | Max. 6 min, webcam + micro, gedeeld via Panopto | ✅ |
+| Indiening | Panopto-link via Orion vóór 13/12/2026 15:00 | ✅ |
